@@ -11,6 +11,7 @@ Mobile-first browser game in French, English and Spanish. Static site on GitHub 
 - Werewolf pack target, Seer investigation, Guardian protection, Witch heal/poison, day discussion phase, village vote, eliminations and win check.
 - Per-device FR / EN / ES interface.
 - Selectable additional character cards.
+- Optional server-managed bots: add/remove bots manually or fill the lobby to five total human players plus bots; bots receive roles and act automatically at night and during votes.
 
 ## Important scope and safety
 This is a functional game foundation, not a fully audited commercial release. Cupid, Hunter, Thief, Elder and Little Girl are selectable/assigned but their special abilities are not fully implemented yet. Witch healing is a single save action; the witch UI allows it during the night. The game host manually advances phases. The database tables have RLS enabled and direct table access revoked; game operations go through SECURITY DEFINER RPCs. The RPCs validate a per-player random token, but the anon Supabase key is public by design. Before a public launch, have the SQL reviewed, add rate limits/room expiry, improve role-specific edge cases and test simultaneous actions with real groups. Never publish a Supabase `service_role` key.
@@ -43,5 +44,14 @@ This is a functional game foundation, not a fully audited commercial release. Cu
 - Each player sees their own role. The host advances night → day → vote → next night.
 - Each phone can independently switch language.
 
-## 4. Updating the website
+## 4. Add bots to an existing Supabase project
+If you already ran the original `supabase-schema.sql`, run `supabase-bots-migration.sql` once in Supabase **SQL Editor → New query**. This adds the `is_bot` column and the secure `ln_set_bots` RPC, and updates state/phase resolution so bots can play. Do not rerun the original schema on an existing game database: it drops and recreates the game tables.
+
+In the lobby, only the host sees the bot controls:
+- **Add a bot** adds one bot.
+- **Remove a bot** removes one bot.
+- **Fill to 5** adds enough bots to bring the total number of participants to five (including humans).
+Bots are shown with a BOT label. They choose night actions and votes automatically when the host advances the phase. Day discussion remains for the humans.
+
+## 5. Updating the website
 When you change a file, open the repository on GitHub, click the file, click the pencil icon, make the change, then **Commit changes**. For larger updates use **Add file → Upload files** and upload the replacement files. GitHub Pages republishes automatically after the commit.
